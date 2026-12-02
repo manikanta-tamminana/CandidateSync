@@ -1,0 +1,7 @@
+{
+  "name": "candidatesync-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "install:browsers": "playwright install chromium" },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
