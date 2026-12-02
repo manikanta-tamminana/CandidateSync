@@ -191,11 +191,14 @@ function AdminDashboard({ view = "overview" }) {
   const [status, setStatus] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Debounce candidate search.
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
+      setPage(1);
     }, 400);
 
     return () => clearTimeout(timer);
@@ -215,10 +218,12 @@ function AdminDashboard({ view = "overview" }) {
         const data = await getCandidates(token, {
           search: debouncedSearch,
           status,
+          page,
         });
 
         if (active) {
           setCandidates(data.candidates || []);
+          setTotalPages(Math.max(1, data.totalPages || 1));
         }
       } catch (err) {
         if (active) {
@@ -236,7 +241,7 @@ function AdminDashboard({ view = "overview" }) {
     return () => {
       active = false;
     };
-  }, [token, debouncedSearch, status, refreshKey]);
+  }, [token, debouncedSearch, status, page, refreshKey]);
 
   // Update a candidate locally after a successful status update.
   const handleStatusUpdated = (updatedCandidate) => {
@@ -406,7 +411,10 @@ function AdminDashboard({ view = "overview" }) {
                 className="filter-select"
                 aria-label="Filter candidates by status"
                 value={status}
-                onChange={(event) => setStatus(event.target.value)}
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="">All statuses</option>
 
@@ -463,6 +471,30 @@ function AdminDashboard({ view = "overview" }) {
                 />
               ))}
             </div>
+          )}
+
+          {!error && totalPages > 1 && (
+            <nav className="pagination" aria-label="Candidate pages">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                disabled={loading || page <= 1}
+              >
+                Previous
+              </button>
+              <span aria-live="polite">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+                disabled={loading || page >= totalPages}
+              >
+                Next
+              </button>
+            </nav>
           )}
         </div>
       )}

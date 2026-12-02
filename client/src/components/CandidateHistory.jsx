@@ -35,6 +35,8 @@ const CandidateHistory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  // Changes when a real-time status event arrives, so the history list is refetched too.
+  const liveStatus = user?.currentStatus;
 
   useEffect(() => {
     let active = true;
@@ -63,7 +65,7 @@ const CandidateHistory = () => {
 
     if (token) fetchHistory();
     return () => { active = false; };
-  }, [token, refreshKey, updateUserStatus]);
+  }, [token, refreshKey, liveStatus, updateUserStatus]);
 
   const currentStatus = user?.currentStatus || "Applied";
   const isRejected = currentStatus === "Rejected";

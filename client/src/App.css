@@ -1682,3 +1682,12 @@
 .login-input[aria-invalid="true"] {
   border-color: #b42318;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}

@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AuthContext from "./authContextBase";
-import { loginUser, registerCandidate } from "../services/api";
+import { AUTH_EXPIRED_EVENT, loginUser, registerCandidate } from "../services/api";
 
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem("token"));
@@ -34,13 +34,19 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
     setToken(null);
     setUser(null);
-  };
+  }, []);
+
+  // Sign out automatically when the API reports an invalid/expired token.
+  useEffect(() => {
+    window.addEventListener(AUTH_EXPIRED_EVENT, logout);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, logout);
+  }, [logout]);
   const updateUserStatus = useCallback((newStatus) => {
     setUser((currentUser) => {
       if (!currentUser) return currentUser;

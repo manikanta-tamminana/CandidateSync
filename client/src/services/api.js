@@ -6,6 +6,18 @@ const toApiError = (data, fallback) => {
   return error;
 };
 
+export const AUTH_EXPIRED_EVENT = "auth:expired";
+
+// An authenticated request got 401: the stored token is invalid or expired.
+// AuthProvider listens for this and signs the user out. Not used for login,
+// where 401 simply means wrong credentials.
+export const notifyAuthExpired = () =>
+  window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+
+const notifyIfUnauthorized = (response) => {
+  if (response.status === 401) notifyAuthExpired();
+};
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
 export const registerCandidate = async ({
@@ -66,6 +78,8 @@ export const getMyHistory = async (token) => {
 
   const data = await response.json();
 
+  notifyIfUnauthorized(response);
+
   if (!response.ok) {
     throw new Error(data.message || "Failed to fetch status history");
   }
@@ -99,6 +113,8 @@ export const getCandidates = async (token, filters = {}) => {
 
   const data = await response.json();
 
+  notifyIfUnauthorized(response);
+
   if (!response.ok) {
     throw new Error(data.message || "Failed to fetch candidates");
   }
@@ -130,6 +146,8 @@ export const updateCandidateStatus = async (
 
   const data = await response.json();
 
+  notifyIfUnauthorized(response);
+
   if (!response.ok) {
     throw new Error(data.message || "Failed to update candidate status");
   }
@@ -150,6 +168,8 @@ export const getCandidateHistory = async (token, candidateId) => {
   );
 
   const data = await response.json();
+
+  notifyIfUnauthorized(response);
 
   if (!response.ok) {
     throw new Error(data.message || "Failed to fetch candidate history");

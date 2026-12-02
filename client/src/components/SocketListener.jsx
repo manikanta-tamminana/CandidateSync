@@ -1,6 +1,7 @@
 
 import { useEffect, useRef } from "react";
 import { createSocketConnection } from "../utils/socket";
+import { notifyAuthExpired } from "../services/api";
 
 const SocketListener = ({ token, onStatusUpdate }) => {
     const socketRef = useRef(null);
@@ -22,6 +23,7 @@ const SocketListener = ({ token, onStatusUpdate }) => {
 
         socket.on("connect_error", (error) => {
             console.error("Socket connection error:", error.message);
+            if (error.message === "Invalid or expired token") notifyAuthExpired();
         });
 
         return () => {
