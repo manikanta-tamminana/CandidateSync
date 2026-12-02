@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { isValidEmail, EMAIL_ERROR_MESSAGE } = require("../validation/email");
 const APPLICATION_STATUSES = require("../constants/applicationStatus");
 
 const candidateSchema = new mongoose.Schema(
@@ -14,7 +15,8 @@ const candidateSchema = new mongoose.Schema(
             required: true,
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            validate: { validator: isValidEmail, message: EMAIL_ERROR_MESSAGE }
         },
 
         passwordHash: {

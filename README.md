@@ -51,6 +51,8 @@ The backend is an API service. Its root URL is not a webpage; use the health-che
 - The admin-seeding script supports multiple administrator accounts by email. Use a different email for each administrator; re-running it with the same admin email updates that specific account.
 - Demo administrator and candidate credentials should be shared privately with evaluators rather than published in this public repository.
 
+- Email addresses are validated on the client, API and database layers; see [docs/VALIDATION_AND_TESTING.md](docs/VALIDATION_AND_TESTING.md).
+
 ## 2. Technology Stack
 
 | Layer | Technologies |

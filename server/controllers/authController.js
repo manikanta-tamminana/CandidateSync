@@ -7,16 +7,7 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required",
-      });
-    }
-
-    const candidate = await Candidate.findOne({
-      email: email.trim().toLowerCase(),
-    }).select("+passwordHash");
+    const candidate = await Candidate.findOne({ email }).select("+passwordHash");
 
     if (!candidate) {
       return res.status(401).json({
@@ -107,26 +98,10 @@ const register = async (req, res) => {
     try {
         const { name, email, password, jobRole } = req.body;
 
-        // Validate required fields
-        if (!name || !email || !password || !jobRole) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields are required"
-            });
-        }
-
-        if (password.length < 8) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 8 characters"
-            });
-        }
-
-        const normalizedEmail = email.trim().toLowerCase();
-
+        // Body already validated and normalized by validate(validateRegistration)
         // Check whether account already exists
         const existingCandidate = await Candidate.findOne({
-            email: normalizedEmail
+            email
         });
 
         if (existingCandidate) {
@@ -141,11 +116,11 @@ const register = async (req, res) => {
 
         // Always create a candidate role
         const candidate = await Candidate.create({
-            name: name.trim(),
-            email: normalizedEmail,
+            name,
+            email,
             passwordHash,
             role: "candidate",
-            jobRole: jobRole.trim()
+            jobRole
         });
 
         // Generate JWT

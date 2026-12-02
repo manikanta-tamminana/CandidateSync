@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/useAuth";
 import BrandLogo from "./BrandLogo";
+import { getEmailError } from "../validation/email";
 
 function Login() {
   const { login, register } = useAuth();
@@ -13,6 +14,7 @@ function Login() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isRegistering = mode === "register";
@@ -23,6 +25,13 @@ function Login() {
     if (loading) return;
 
     setError("");
+
+    const emailProblem = getEmailError(email);
+    setEmailError(emailProblem);
+    if (emailProblem) {
+      document.getElementById("login-email")?.focus();
+      return;
+    }
 
     if (isRegistering && password.length < 8) {
       setError("Password must be at least 8 characters.");
@@ -43,6 +52,7 @@ function Login() {
         await login(email.trim().toLowerCase(), password);
       }
     } catch (err) {
+      if (err.fieldErrors?.email) setEmailError(err.fieldErrors.email);
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -52,6 +62,7 @@ function Login() {
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setError("");
+    setEmailError("");
     setPassword("");
     setShowPassword(false);
   };
@@ -82,7 +93,7 @@ function Login() {
             </p>
           </div>
 
-          <form className="login-form" onSubmit={handleSubmit}>
+          <form className="login-form" onSubmit={handleSubmit} noValidate>
             {isRegistering && (
               <div className="login-field">
                 <label htmlFor="register-name">Full name</label>
@@ -108,10 +119,21 @@ function Login() {
                 type="email"
                 placeholder="name@example.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (emailError) setEmailError("");
+                }}
+                onBlur={() => email && setEmailError(getEmailError(email))}
                 autoComplete="username"
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? "login-email-error" : undefined}
                 required
               />
+              {emailError && (
+                <p id="login-email-error" className="login-field-error" role="alert">
+                  {emailError}
+                </p>
+              )}
             </div>
 
             {isRegistering && (

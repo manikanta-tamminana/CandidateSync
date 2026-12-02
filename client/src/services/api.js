@@ -1,4 +1,11 @@
 
+// Builds an Error carrying the server's per-field validation messages (HTTP 422).
+const toApiError = (data, fallback) => {
+  const error = new Error(data?.errors ? Object.values(data.errors)[0] : data?.message || fallback);
+  error.fieldErrors = data?.errors;
+  return error;
+};
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
 export const registerCandidate = async ({
@@ -20,10 +27,10 @@ export const registerCandidate = async ({
     }),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || "Registration failed");
+    throw toApiError(data, "Registration failed");
   }
 
   return data;
@@ -41,7 +48,7 @@ export const loginUser = async (email, password) => {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+        throw toApiError(data, "Login failed");
     }
 
     return data;

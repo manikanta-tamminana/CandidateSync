@@ -1672,3 +1672,13 @@
   position: relative;
   z-index: 2;
 }
+
+.login-field-error {
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: 0.85rem;
+}
+
+.login-input[aria-invalid="true"] {
+  border-color: #b42318;
+}
